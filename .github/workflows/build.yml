@@ -85,8 +85,13 @@ jobs:
 
           echo "Using sdkmanager: $SDKMANAGER"
 
+          set +o pipefail
           yes | "$SDKMANAGER" --licenses >/dev/null || true
-          yes | "$SDKMANAGER" "ndk;26.1.10909125" "cmake;3.22.1" >/dev/null
+          yes | "$SDKMANAGER" "ndk;26.1.10909125" "cmake;3.22.1" >/dev/null || true
+          set -o pipefail
+
+          echo "Installed SDK packages:"
+          "$SDKMANAGER" --list_installed | grep -E "ndk;26.1.10909125|cmake;3.22.1" || true
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v3
@@ -130,14 +135,4 @@ jobs:
 
           if gh release view v1.0.0 >/dev/null 2>&1; then
             echo "Release v1.0.0 already exists. Updating it."
-            gh release edit v1.0.0 \
-              --title "Phantom Client 1.0" \
-              --notes "$NOTES"
-          else
-            echo "Creating release v1.0.0."
-            gh release create v1.0.0 \
-              --title "Phantom Client 1.0" \
-              --notes "$NOTES"
-          fi
-
-          gh release upload v1.0.0 PhantomClient.apk --clobber
+            gh release ed
