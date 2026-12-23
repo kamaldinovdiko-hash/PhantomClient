@@ -128,11 +128,23 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          NOTES="Автоматическая сборка Phantom Client 1.0 для Minecraft Bedrock на Android.
+          RELEASE_NOTES: |
+            Автоматическая сборка Phantom Client 1.0 для Minecraft Bedrock на Android.
 
-          В сборку входит интерфейс клиента, навигация, локализация RU/EN и система модулей. Игровые модули находятся в разработке и пока не подключены к ядру."
+            В сборку входит интерфейс клиента, навигация, локализация RU/EN и система модулей. Игровые модули находятся в разработке и пока не подключены к ядру.
+        run: |
+          set -euo pipefail
 
           if gh release view v1.0.0 >/dev/null 2>&1; then
             echo "Release v1.0.0 already exists. Updating it."
-            gh release ed
+            gh release edit v1.0.0 \
+              --title "Phantom Client 1.0" \
+              --notes "$RELEASE_NOTES"
+          else
+            echo "Creating release v1.0.0."
+            gh release create v1.0.0 \
+              --title "Phantom Client 1.0" \
+              --notes "$RELEASE_NOTES"
+          fi
+
+          gh release upload v1.0.0 PhantomClient.apk --clobber
